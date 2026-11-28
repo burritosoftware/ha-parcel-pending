@@ -70,10 +70,7 @@ async def async_setup_entry(
                 )
                 if entity_id is not None:
                     registry.async_remove(entity_id)
-        carriers = {
-            parcel.carrier
-            for parcel in (coordinator.data or {}).values()
-        }
+        carriers = {parcel.carrier for parcel in (coordinator.data or {}).values()}
         if carriers or added:
             hass.async_create_task(
                 _async_prefetch(carriers),

@@ -151,41 +151,61 @@ class LogoCache:
         if cached is not None:
             return cached
         try:
-            index = await self._async_index(session)
-            slug = self._slug_for(carrier, index)
-            path = self._path_for(slug)
-            if path.is_file():
-                data = await asyncio.to_thread(path.read_bytes)
-                self._by_carrier[key] = data
-                return data
-
-            async with self._lock_for(slug):
-                cached = self._by_carrier.get(key)
-                if cached is not None:
-                    return cached
-                if path.is_file():
-                    data = await asyncio.to_thread(path.read_bytes)
-                    self._by_carrier[key] = data
-                    return data
-                needs_refresh = slug not in index.modules and not (
-                    slug == _DEFAULT_SLUG and index.default_data_url
-                )
-                if needs_refresh:
-                    index = await self._async_index(session, force=True)
-                    slug = self._slug_for(carrier, index)
-                    path = self._path_for(slug)
-                    if path.is_file():
-                        data = await asyncio.to_thread(path.read_bytes)
-                        self._by_carrier[key] = data
-                        return data
-                data = await self._async_download(session, index, slug)
-                await asyncio.to_thread(self._write_svg, path, data)
-                self._by_carrier[key] = data
-                return data
+            return await self._async_fetch(session, key, carrier)
         except Exception:  # noqa: BLE001
             LOGGER.exception("Could not download courier logo for %s", carrier)
             self._by_carrier[key] = _FALLBACK_SVG
             return _FALLBACK_SVG
+
+    async def _async_fetch(
+        self,
+        session: ClientSession,
+        key: str,
+        carrier: str | None,
+    ) -> bytes:
+        """Resolve a logo from disk cache or download it."""
+        index = await self._async_index(session)
+        slug = self._slug_for(carrier, index)
+        path = self._path_for(slug)
+        data = await self._async_read_file(key, path)
+        if data is not None:
+            return data
+
+        async with self._lock_for(slug):
+            cached = self._by_carrier.get(key)
+            if cached is not None:
+                return cached
+            data = await self._async_read_file(key, path)
+            if data is not None:
+                return data
+            needs_refresh = slug not in index.modules and not (
+                slug == _DEFAULT_SLUG and index.default_data_url
+            )
+            if needs_refresh:
+                index = await self._async_index(session, force=True)
+                slug = self._slug_for(carrier, index)
+                path = self._path_for(slug)
+                data = await self._async_read_file(key, path)
+                if data is not None:
+                    return data
+            data = await self._async_download(session, index, slug)
+            await asyncio.to_thread(self._write_svg, path, data)
+            self._by_carrier[key] = data
+            return data
+
+    async def _async_read_file(self, key: str, path: Path) -> bytes | None:
+        """Load an on-disk SVG into the in-memory map when present."""
+
+        def _read() -> bytes | None:
+            if not path.is_file():
+                return None
+            return path.read_bytes()
+
+        data = await asyncio.to_thread(_read)
+        if data is None:
+            return None
+        self._by_carrier[key] = data
+        return data
 
     def _write_svg(self, path: Path, data: bytes) -> None:
         """Create the cache directory and write one SVG."""
@@ -340,6 +360,7 @@ class LogoCache:
                     queue.append(ref)
         message = "Parcel Pending logo utils bundle not found"
         raise LookupError(message)
+
     async def _async_text(self, session: ClientSession, url: str) -> str:
         """GET a URL and return the response body as text."""
         async with session.get(url) as response:
