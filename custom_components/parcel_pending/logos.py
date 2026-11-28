@@ -63,7 +63,7 @@ class LogoCache:
         self._dir = cache_dir or _CACHE_ROOT
         self._locks: dict[str, asyncio.Lock] = {}
         self._index: _LogoIndex | None = None
-        # carrier.lower() → SVG bytes, filled by async_get / disk reads.
+        # carrier.lower() → SVG bytes, filled only by async_get (via threads).
         self._by_carrier: dict[str, bytes] = {}
 
     def _lock_for(self, slug: str) -> asyncio.Lock:
@@ -78,17 +78,14 @@ class LogoCache:
         """
         Return the on-disk path for one logo.
 
-        Rejects slugs that could escape the cache directory.
+        Rejects slugs that could escape the cache directory. Safe slugs are a
+        single path segment, so joining alone cannot leave ``self._dir`` and no
+        filesystem resolve is needed (safe to call from the event loop).
         """
         if not _is_safe_slug(slug):
             message = f"Unsafe logo slug: {slug}"
             raise ValueError(message)
-        root = self._dir.resolve()
-        path = (self._dir / f"{slug}.svg").resolve()
-        if not path.is_relative_to(root):
-            message = f"Logo path escapes cache: {slug}"
-            raise ValueError(message)
-        return path
+        return self._dir / f"{slug}.svg"
 
     def _index_path(self) -> Path:
         """Return the persisted index path."""
@@ -110,30 +107,12 @@ class LogoCache:
 
     def get_cached(self, carrier: str | None) -> bytes:
         """
-        Return a previously fetched logo without touching the network.
+        Return an in-memory logo only; never touches disk or the network.
 
-        Used by the image proxy path so requests stay cheap after prefetch.
+        Image entities call this on the event loop. Prefetch via ``async_get``
+        (already threaded for disk I/O) fills ``_by_carrier`` beforehand.
         """
-        key = self._carrier_key(carrier)
-        cached = self._by_carrier.get(key)
-        if cached is not None:
-            return cached
-        index = self._index
-        if index is None:
-            index = self._load_index()
-            self._index = index
-        if index is None:
-            return _FALLBACK_SVG
-        try:
-            slug = self._slug_for(carrier, index)
-            path = self._path_for(slug)
-        except ValueError:
-            return _FALLBACK_SVG
-        if path.is_file():
-            data = path.read_bytes()
-            self._by_carrier[key] = data
-            return data
-        return _FALLBACK_SVG
+        return self._by_carrier.get(self._carrier_key(carrier), _FALLBACK_SVG)
 
     async def async_prefetch(
         self,

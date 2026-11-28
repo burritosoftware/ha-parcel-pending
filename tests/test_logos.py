@@ -200,3 +200,20 @@ async def test_get_cached_reads_prefetch_without_network(
 
     assert cache.get_cached("Example Carrier") == SVG
     session.get.assert_not_called()
+
+
+def test_get_cached_is_memory_only(tmp_path: Path) -> None:
+    """get_cached ignores on-disk files until async_get has loaded them."""
+    (tmp_path / "example-carrier.svg").write_bytes(SVG)
+    (tmp_path / "_index.json").write_text(
+        json.dumps(
+            {
+                "names": {"example carrier": "example-carrier"},
+                "modules": {"example-carrier": "example-carrier-test.js"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    cache = LogoCache(cache_dir=tmp_path)
+
+    assert cache.get_cached("Example Carrier") == logos._FALLBACK_SVG  # noqa: SLF001
