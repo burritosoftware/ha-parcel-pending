@@ -15,7 +15,7 @@ Install this repository from the Home Assistant Marketplace/HACS with the My but
 Alternatively, you can add it to Marketplace/HACS manually:
 1. Open **Settings -> Marketplace** (or **HACS**).
 2. Press **Add from link** (or **three dots -> Custom repositories -> Add from link**)
-3. Enter `https://github.com/burritosoftware/ha-parcel-pending
+3. Enter `https://github.com/burritosoftware/ha-parcel-pending`
 4. Click **Download** / **Install**.
 5. Restart Home Assistant if necessary.
 
