@@ -75,9 +75,7 @@ async def test_parcel_image_entity(hass: HomeAssistant) -> None:
     assert locker is not None
     parcel_attrs = dict(locker.attributes["parcels"][0])
     image_attrs = {
-        key: state.attributes[key]
-        for key in parcel_attrs
-        if key in state.attributes
+        key: state.attributes[key] for key in parcel_attrs if key in state.attributes
     }
     assert image_attrs == parcel_attrs
 

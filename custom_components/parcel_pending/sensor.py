@@ -89,7 +89,5 @@ class LocationSensor(ParcelPendingEntity, SensorEntity):
             location = parcels[0].location
         return {
             "location": location,
-            "parcels": [
-                parcel.as_dict() for parcel in parcels
-            ],
+            "parcels": [parcel.as_dict() for parcel in parcels],
         }
