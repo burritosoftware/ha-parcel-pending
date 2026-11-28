@@ -1,0 +1,48 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Sign in with the email and password for your Parcel Pending account.",
+        "data": {
+          "username": "Email",
+          "password": "Password"
+        },
+        "data_description": {
+          "username": "The email address for your Parcel Pending account.",
+          "password": "The password for your Parcel Pending account."
+        }
+      },
+      "reauth_confirm": {
+        "description": "The Parcel Pending login was rejected. Enter the password again.",
+        "data": {
+          "password": "Password"
+        },
+        "data_description": {
+          "password": "The password for your Parcel Pending account."
+        }
+      },
+      "reconfigure": {
+        "description": "Update the email and password for this Parcel Pending account.",
+        "data": {
+          "username": "Email",
+          "password": "Password"
+        },
+        "data_description": {
+          "username": "The email address for your Parcel Pending account.",
+          "password": "The password for your Parcel Pending account."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid authentication",
+      "cannot_connect": "Failed to connect",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "Account is already configured",
+      "reauth_successful": "Re-authentication was successful",
+      "reconfigure_successful": "Re-configuration was successful",
+      "unique_id_mismatch": "This login belongs to a different Parcel Pending account."
+    }
+  }
+}

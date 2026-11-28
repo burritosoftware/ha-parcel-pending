@@ -1,60 +1,53 @@
-# Notice
+# Parcel Pending for Home Assistant
 
-The component and platforms in this repository are not meant to be used by a
-user, but as a "blueprint" that custom component developers can build
-upon, to make more awesome stuff.
+Track parcels waiting in a [Parcel Pending](https://www.parcelpending.com/) locker in Home Assistant. Sensors are created for each locker you have access to.
 
-HAVE FUN! 😎
+<!-- ha-marketplace:exclude-start -->
+## Installation
 
-## Why?
+Install this repository from the Home Assistant Marketplace/HACS with the My button below, then restart Home Assistant if it asks you to. You can also copy `custom_components/parcel_pending` into your configuration `custom_components` folder.
 
-This is simple, by having custom_components look (README + structure) the same
-it is easier for developers to help each other and for users to start using them.
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=burritosoftware&repository=ha-parcel-pending&category=integration)
+<!-- ha-marketplace:exclude-end -->
 
-If you are a developer and you want to add things to this "blueprint" that you think more
-developers will have use for, please open a PR to add it :)
+## Configuration
 
-## What?
+Go to **Settings → Devices & services → Add integration** and choose **Parcel Pending**. Sign in with the email and password for your Parcel Pending account.
 
-This repository contains multiple files, here is a overview:
+The integration polls every 5 minutes while at least one of its entities is in use. If the login is rejected later, Home Assistant asks for the password again. You can change the email and password from the integration's Reconfigure option.
 
-File | Purpose | Documentation
--- | -- | --
-`.devcontainer.json` | Used for development/testing with Visual Studio Code. | [Documentation](https://code.visualstudio.com/docs/remote/containers)
-`.github/renovate.json` | Dependency update configuration for Renovate (enabled by default). | [Documentation](https://docs.renovatebot.com/configuration-options/)
-`.github/_dependabot.yml` | Dependency update configuration for Dependabot (disabled, see "Dependency updates" below). | [Documentation](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file)
-`.github/ISSUE_TEMPLATE/*.yml` | Templates for the issue tracker | [Documentation](https://help.github.com/en/github/building-a-strong-community/configuring-issue-templates-for-your-repository)
-`custom_components/integration_blueprint/*` | Integration files, this is where everything happens. | [Documentation](https://developers.home-assistant.io/docs/creating_component_index)
-`CONTRIBUTING.md` | Guidelines on how to contribute. | [Documentation](https://help.github.com/en/github/building-a-strong-community/setting-guidelines-for-repository-contributors)
-`LICENSE` | The license file for the project. | [Documentation](https://help.github.com/en/github/creating-cloning-and-archiving-repositories/licensing-a-repository)
-`README.md` | The file you are reading now, should contain info about the integration, installation and configuration instructions. | [Documentation](https://help.github.com/en/github/writing-on-github/basic-writing-and-formatting-syntax)
-`requirements_dev.txt` | Python packages used for development/testing this integration (also installs lint tooling via `requirements_lint.txt`). | [Documentation](https://pip.pypa.io/en/stable/user_guide/#requirements-files)
-`requirements_lint.txt` | Python packages used to lint this integration (installed by the Lint CI job). | [Documentation](https://pip.pypa.io/en/stable/user_guide/#requirements-files)
-`requirements_common.txt` | Python packages common to CI and local dev, installed first so any pip upgrade completes before other dependencies (e.g. a modern pip). | [Documentation](https://pip.pypa.io/en/stable/user_guide/#requirements-files)
+## Usage
 
-## Dependency updates
+A sensor for a locker is added the first time a parcel is seen there. This is to ensure only active lockers get sensors created.
+> [!IMPORTANT]  
+> **This also means that if there are no pending parcels, the integration won't have any sensors;** if you would like to configure sensors ahead of time, consider placing a parcel in each locker using a courier code temporarily, then retrieving it when finished with setup (ensuring to "pickup" before any late fees are incurred).
 
-This template ships with configuration for **two** dependency update tools. Pick
-**one** and remove or disable the other:
+### Lockers
+Each locker sensor contains the following attributes:
 
-- **Renovate** (`.github/renovate.json`) is enabled by default.
-- **Dependabot** (`.github/_dependabot.yml`) is included but disabled — the `_`
-  prefix means GitHub ignores it. To use Dependabot instead, rename the file
-  back to `.github/dependabot.yml` and delete `.github/renovate.json`.
+| Attribute | Description |
+|-----------|-------------|
+| `icon` | The icon of the locker, where an open box indicates pending parcels, and a closed box with a check indicates no pending parcels. |
+| `location` | The location of the locker described in text. |
+| `parcels` | A list of each parcel in the locker (explained below)  |
 
-## How?
+### Parcels
+Each parcel contains the following attributes:
 
-1. Create a new repository in GitHub, using this repository as a template by clicking the "Use this template" button in the GitHub UI.
-1. Open your new repository in Visual Studio Code devcontainer (Preferably with the "`Dev Containers: Clone Repository in Named Container Volume...`" option).
-1. Rename all instances of the `integration_blueprint` to `custom_components/<your_integration_domain>` (e.g. `custom_components/awesome_integration`).
-1. Rename all instances of the `Integration Blueprint` to `<Your Integration Name>` (e.g. `Awesome Integration`).
-1. Run the `scripts/develop` to start HA and test out your new integration.
+| Attribute | Description |
+|-----------|-------------|
+| `carrier` | The carrier of the parcel (Amazon, USPS, OnTrac, SpeedX, etc.) |
+| `tracking_number` | The tracking number of the parcel, or Parcel Pending's tracking number. |
+| `box_number` | What locker box number the parcel is located in.  |
+| `box_size` | The size of the locker box the parcel is located in (S, M, or L) |
+| `delivery_date` | The date the parcel was delivered to the locker. |`
+| `expiration_date` | The date the parcel will be removed from the locker. |
+| `pickup_code` | The pickup code for the parcel. |
 
-## Next steps
+## Development
 
-These are some next steps you may want to look into:
-- Add tests to your integration, [`pytest-homeassistant-custom-component`](https://github.com/MatthewFlamm/pytest-homeassistant-custom-component) can help you get started.
-- Add brand images (logo/icon).
-- Create your first release.
-- Share your integration on the [Home Assistant Forum](https://community.home-assistant.io/).
-- Submit your integration to [HACS](https://hacs.xyz/docs/publish/start).
+```bash
+python3 -m pip install -r requirements_dev.txt
+python3 -m pytest tests
+python3 -m pytest parcelpendingplus/tests -m "not live"
+```

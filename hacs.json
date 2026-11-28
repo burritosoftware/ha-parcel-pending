@@ -1,5 +1,6 @@
 {
-    "name": "Integration blueprint",
-    "homeassistant": "2026.6.4",
-    "hacs": "2.0.5"
+  "name": "Parcel Pending",
+  "homeassistant": "2026.11.0",
+  "hacs": "2.0.5",
+  "country": ["US", "CA"]
 }

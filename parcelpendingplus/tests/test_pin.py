@@ -38,7 +38,8 @@ async def test_pin_code() -> None:
     assert pin is not None
     assert pin.parcel_id == PARCEL_ID
     assert pin.pin_code == "482193"
-    assert pin.raw == {"pinCode": "482193"}
+    assert pin.pin_type == "text-code"
+    assert pin.raw["pinCode"]["value"] == "482193"
     assert session.calls[0].url == (
         f"{HOST}/account-holders/{ACCOUNT_ID}/consumerPinCode/{PARCEL_ID}"
     )

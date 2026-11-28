@@ -1,6 +1,7 @@
 # The contents of this file is based on https://github.com/home-assistant/core/blob/dev/pyproject.toml
 
 target-version = "py314"
+extend-exclude = ["custom_components/parcel_pending/parcelpendingplus"]
 
 [lint]
 select = [
@@ -32,4 +33,12 @@ max-complexity = 25
     "S101",
     "S105",
     "S106",
+]
+"tests/**/*.py" = [
+    "INP001",
+    "PLR2004",
+    "S101",
+    "S105",
+    "S106",
+    "TC002",
 ]

@@ -102,7 +102,11 @@ class ParcelPending:
         if status == HTTPStatus.NOT_FOUND:
             return None
         _raise_for_status(status)
-        if not isinstance(body, dict) or not isinstance(body.get("pinCode"), str):
+        if not isinstance(body, dict):
+            message = "Parcel Pending pin response was not an object"
+            raise ParcelPendingError(message)
+        pin = PinCode(parcel_id, body)
+        if not pin.pin_code:
             message = "Parcel Pending pin response did not include pinCode"
             raise ParcelPendingError(message)
-        return PinCode(parcel_id, body["pinCode"], body)
+        return pin

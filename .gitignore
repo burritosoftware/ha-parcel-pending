@@ -11,8 +11,14 @@ __pycache__
 .vscode
 coverage.xml
 .ruff_cache
+.env
+.env.*
+!.env.example
 
 
 # Home Assistant configuration
 config/*
 !config/configuration.yaml
+
+# macOS Finder
+.DS_Store

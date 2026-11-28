@@ -134,8 +134,33 @@ class Parcel:
 class PinCode:
     """A pickup code for one pending parcel."""
 
-    def __init__(self, parcel_id: str, pin_code: str, raw: dict[str, Any]) -> None:
+    def __init__(self, parcel_id: str, raw: dict[str, Any]) -> None:
         """Store the parcel id and the pin response."""
         self.parcel_id = parcel_id
-        self.pin_code = pin_code
         self.raw = raw
+
+    @property
+    def _pin(self) -> dict[str, Any] | str | None:
+        """Return the pinCode field as the API sent it."""
+        pin = self.raw.get("pinCode")
+        if isinstance(pin, (dict, str)):
+            return pin
+        return None
+
+    @property
+    def pin_code(self) -> str | None:
+        """Return the pickup code from pinCode.value, or pinCode when it is a string."""
+        pin = self._pin
+        if isinstance(pin, str):
+            return pin
+        if isinstance(pin, dict):
+            return _as_str(pin.get("value"))
+        return None
+
+    @property
+    def pin_type(self) -> str | None:
+        """Return pinCode.type when the API sent an object."""
+        pin = self._pin
+        if isinstance(pin, dict):
+            return _as_str(pin.get("type"))
+        return None
