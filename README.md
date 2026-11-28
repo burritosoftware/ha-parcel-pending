@@ -1,6 +1,6 @@
 # Parcel Pending for Home Assistant
 
-Track parcels pending pickup in a [Parcel Pending](https://www.parcelpending.com/) locker in Home Assistant. Sensors are created for each locker you have access to, and each pending parcel gets an entity as well.
+Track [Parcel Pending](https://www.parcelpending.com/) lockers in Home Assistant, and know when parcels are ready for pickup. Sensors are created for each locker you have access to, and each pending parcel gets an entity with its description.
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
