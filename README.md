@@ -5,9 +5,11 @@ Track parcels waiting in a [Parcel Pending](https://www.parcelpending.com/) lock
 <!-- ha-marketplace:exclude-start -->
 ## Installation
 
-Install this repository from the Home Assistant Marketplace/HACS with the My button below, then restart Home Assistant if it asks you to. You can also copy `custom_components/parcel_pending` into your configuration `custom_components` folder.
+Install this repository from the Home Assistant Marketplace/HACS with the My button below, then restart Home Assistant if it asks you to.
 
 [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=burritosoftware&repository=ha-parcel-pending&category=integration)
+
+Alternatively, you can also copy `custom_components/parcel_pending` into your `custom_components` folder.
 <!-- ha-marketplace:exclude-end -->
 
 ## Configuration
