@@ -2,5 +2,6 @@
   "name": "Parcel Pending",
   "homeassistant": "2026.11.0",
   "hacs": "2.0.5",
-  "country": ["US", "CA"]
+  "country": ["US", "CA"],
+  "persistent_directory": "cache"
 }

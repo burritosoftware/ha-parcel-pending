@@ -65,8 +65,10 @@ async def test_location_sensor(hass: HomeAssistant) -> None:
     assert state.name == "Parcel Pending 27 North - A"
     assert state.attributes["location"] == "Near the mailboxes"
     assert state.attributes["parcels"][0]["tracking_number"] == "TRACK1"
-    assert state.attributes["parcels"][0]["pickup_code"] == "482193"
+    assert "pickup_code" not in state.attributes["parcels"][0]
+    assert "pin_type" not in state.attributes["parcels"][0]
     assert state.attributes["parcels"][0]["box_number"] == "12"
+    client.async_get_pin_code.assert_not_called()
 
 
 async def test_collected_parcel_is_removed(hass: HomeAssistant) -> None:

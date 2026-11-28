@@ -8,6 +8,9 @@ from homeassistant.components.sensor import SensorEntity, SensorStateClass
 
 from .entity import ParcelPendingEntity
 
+# Coordinator already serializes the fetch for this read-only platform.
+PARALLEL_UPDATES = 0
+
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -86,5 +89,7 @@ class LocationSensor(ParcelPendingEntity, SensorEntity):
             location = parcels[0].location
         return {
             "location": location,
-            "parcels": [parcel.as_dict() for parcel in parcels],
+            "parcels": [
+                parcel.as_dict() for parcel in parcels
+            ],
         }

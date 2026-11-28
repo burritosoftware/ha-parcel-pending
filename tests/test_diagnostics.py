@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-from common import TOKEN, entry_data, make_client, make_parcel
+from common import TOKEN, USERNAME, entry_data, make_client, make_parcel
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -14,10 +14,11 @@ from custom_components.parcel_pending.diagnostics import (
 )
 
 
-async def test_diagnostics_redact_pickup_code(hass: HomeAssistant) -> None:
-    """Diagnostics omit the pickup code and the stored token."""
+async def test_diagnostics_redact_sensitive_fields(hass: HomeAssistant) -> None:
+    """Diagnostics redact account identifiers and omit pickup codes."""
     entry = MockConfigEntry(
         domain=DOMAIN,
+        title=USERNAME,
         unique_id=TOKEN["account_holder_id"],
         data=entry_data(),
     )
@@ -34,4 +35,9 @@ async def test_diagnostics_redact_pickup_code(hass: HomeAssistant) -> None:
     dumped = str(result)
     assert "482193" not in dumped
     assert TOKEN["access_token"] not in dumped
-    assert result["parcels"][0]["pickup_code"] == "**REDACTED**"
+    assert USERNAME not in dumped
+    assert TOKEN["account_holder_id"] not in dumped
+    assert result["entry"]["title"] == "**REDACTED**"
+    assert result["entry"]["account_holder_id"] == "**REDACTED**"
+    assert "pickup_code" not in result["parcels"][0]
+    assert "pin_type" not in result["parcels"][0]

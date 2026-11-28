@@ -44,5 +44,21 @@
       "reconfigure_successful": "Re-configuration was successful",
       "unique_id_mismatch": "This login belongs to a different Parcel Pending account."
     }
+  },
+  "services": {
+    "get_pickup_code": {
+      "name": "Get pickup code",
+      "description": "Fetch the locker pickup code for a pending parcel. Admin only; the code is returned as a service response and is not stored on entity attributes.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Parcel Pending account",
+          "description": "The config entry for the Parcel Pending account."
+        },
+        "parcel_id": {
+          "name": "Parcel ID",
+          "description": "The parcel id from the locker sensor parcels attribute."
+        }
+      }
+    }
   }
 }

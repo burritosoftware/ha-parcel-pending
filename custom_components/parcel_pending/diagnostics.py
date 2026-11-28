@@ -20,6 +20,8 @@ TO_REDACT = {
     "pickup_code",
     "pin_code",
     "data",
+    "title",
+    "account_holder_id",
 }
 
 
@@ -32,7 +34,8 @@ async def async_get_config_entry_diagnostics(
     parcels = []
     if entry.runtime_data.coordinator.data:
         parcels = [
-            parcel.as_dict() for parcel in entry.runtime_data.coordinator.data.values()
+            parcel.as_dict()
+            for parcel in entry.runtime_data.coordinator.data.values()
         ]
     return async_redact_data(
         {

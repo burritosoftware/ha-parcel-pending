@@ -10,6 +10,7 @@ if TYPE_CHECKING:
 
     from .client import ParcelPending
     from .coordinator import ParcelPendingCoordinator
+    from .logos import LogoCache
 
 
 type ParcelPendingConfigEntry = ConfigEntry[ParcelPendingData]
@@ -21,3 +22,4 @@ class ParcelPendingData:
 
     client: ParcelPending
     coordinator: ParcelPendingCoordinator
+    logo_cache: LogoCache

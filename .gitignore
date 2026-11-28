@@ -16,6 +16,10 @@ coverage.xml
 !.env.example
 
 
+# Runtime courier logo cache (HACS persistent_directory)
+custom_components/parcel_pending/cache/
+.venv/
+
 # Home Assistant configuration
 config/*
 !config/configuration.yaml

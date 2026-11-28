@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from parcelpendingplus.models import Parcel, PinCode
+    from parcelpendingplus.models import Parcel
 
 
 @dataclass(frozen=True)
@@ -25,12 +25,14 @@ class ParcelState:
     delivery_date: str | None
     expiration_date: str | None
     perishable: bool | None
-    pickup_code: str | None
-    pin_type: str | None
 
-    def as_dict(self, *, include_pickup_code: bool = True) -> dict[str, Any]:
-        """Return the attribute mapping for this parcel."""
-        data = {
+    def as_dict(self) -> dict[str, Any]:
+        """Return the attribute mapping for this parcel.
+
+        Pickup codes are never included; fetch them on demand via the admin
+        get_pickup_code service.
+        """
+        return {
             "id": self.parcel_id,
             "carrier": self.carrier,
             "tracking_number": self.tracking_number,
@@ -41,11 +43,7 @@ class ParcelState:
             "delivery_date": self.delivery_date,
             "expiration_date": self.expiration_date,
             "perishable": self.perishable,
-            "pin_type": self.pin_type,
         }
-        if include_pickup_code:
-            data["pickup_code"] = self.pickup_code
-        return data
 
 
 def _attributes(parcel: Parcel) -> dict[str, Any]:
@@ -72,8 +70,8 @@ def _named(value: Any, key: str) -> str | None:
     return None
 
 
-def parcel_state(parcel: Parcel, pin: PinCode | None) -> ParcelState | None:
-    """Build a snapshot from a library parcel and its pickup code."""
+def parcel_state(parcel: Parcel) -> ParcelState | None:
+    """Build a snapshot from a library parcel."""
     if not parcel.id:
         return None
     locker = parcel.locker if isinstance(parcel.locker, dict) else {}
@@ -104,6 +102,4 @@ def parcel_state(parcel: Parcel, pin: PinCode | None) -> ParcelState | None:
         delivery_date=parcel.delivery_date,
         expiration_date=parcel.expiration_date,
         perishable=parcel.perishable,
-        pickup_code=None if pin is None else pin.pin_code,
-        pin_type=None if pin is None else pin.pin_type,
     )

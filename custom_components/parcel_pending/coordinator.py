@@ -55,15 +55,12 @@ class ParcelPendingCoordinator(DataUpdateCoordinator[dict[str, ParcelState]]):
         self._previous: dict[str, ParcelState] = {}
 
     async def _async_update_data(self) -> dict[str, ParcelState]:
-        """Load pending parcels and their pickup codes."""
+        """Load pending parcels without polling pickup codes."""
         try:
             parcels = await self.client.async_get_pending_parcels()
             states: dict[str, ParcelState] = {}
             for parcel in parcels:
-                pin = None
-                if parcel.id:
-                    pin = await self.client.async_get_pin_code(parcel.id)
-                state = parcel_state(parcel, pin)
+                state = parcel_state(parcel)
                 if state is not None:
                     states[state.parcel_id] = state
         except ParcelPendingAuthError as err:
@@ -94,7 +91,7 @@ class ParcelPendingCoordinator(DataUpdateCoordinator[dict[str, ParcelState]]):
         self._previous = states
 
     def _fire(self, event_type: str, state: ParcelState) -> None:
-        """Publish one parcel event without the pickup code."""
+        """Publish one parcel arrival or collection event."""
         self.hass.bus.async_fire(
             event_type,
             {

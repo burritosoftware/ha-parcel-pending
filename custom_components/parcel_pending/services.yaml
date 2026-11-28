@@ -1,0 +1,11 @@
+get_pickup_code:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: parcel_pending
+    parcel_id:
+      required: true
+      selector:
+        text:

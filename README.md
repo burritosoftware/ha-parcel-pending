@@ -1,6 +1,6 @@
 # Parcel Pending for Home Assistant
 
-Track parcels waiting in a [Parcel Pending](https://www.parcelpending.com/) locker in Home Assistant. Sensors are created for each locker you have access to.
+Track parcels pending pickup in a [Parcel Pending](https://www.parcelpending.com/) locker in Home Assistant. Sensors are created for each locker you have access to, and each pending parcel gets an entity as well.
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
@@ -34,17 +34,28 @@ Each locker sensor contains the following attributes:
 | `parcels` | A list of each parcel in the locker (explained below)  |
 
 ### Parcels
-Each parcel contains the following attributes:
+Each parcel (both its entity attributes and each entry in a locker sensor's `parcels` list) exposes:
 
 | Attribute | Description |
 |-----------|-------------|
+| `id` | Parcel Pending's internal parcel id. |
 | `carrier` | The carrier of the parcel (Amazon, USPS, OnTrac, SpeedX, etc.) |
 | `tracking_number` | The tracking number of the parcel, or Parcel Pending's tracking number. |
+| `status` | The parcel status code from Parcel Pending. |
+| `location` | The locker location clue described in text. |
 | `box_number` | What locker box number the parcel is located in.  |
 | `box_size` | The size of the locker box the parcel is located in (S, M, or L) |
-| `delivery_date` | The date the parcel was delivered to the locker. |`
+| `delivery_date` | The date the parcel was delivered to the locker. |
 | `expiration_date` | The date the parcel will be removed from the locker. |
-| `pickup_code` | The pickup code for the parcel. |
+| `perishable` | Whether the parcel is marked perishable. |
+
+Each pending parcel also gets an entity named `Parcel {tracking_number}` with the courier logo. Logos are cached to the `cache` directory.
+
+> [!NOTE]  
+> Pickup codes are sensitive since anyone with the code can unlock the locker, so they are **not** exposed as an attribute. Admin users in Home Assistant can fetch one on demand with the `parcel_pending.get_pickup_code` action, which returns `parcel_id`, `pickup_code`, and `pin_type` as a response.
+
+> [!TIP]
+> For easy access to the locker, it's recommended to use the [Parcel Pending mobile app](https://www.parcelpending.com/en-us/mobile-app/) and **get your personal QR code, that allows for unlocking all boxes associated with your account at once.** This can be turned into an Apple/Google Wallet pass, so you don't need to rely on individual parcel pickup codes.
 
 ## Development
 
