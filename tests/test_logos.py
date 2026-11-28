@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
-from typing import Any
+import os
+from typing import TYPE_CHECKING, Any, Self
 from unittest.mock import MagicMock
 from urllib.parse import quote
 
 import pytest
 
+from custom_components.parcel_pending import logos
 from custom_components.parcel_pending.logos import LogoCache
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 SVG = b"<svg xmlns='http://www.w3.org/2000/svg'><rect/></svg>"
 DEFAULT_SVG = b"<svg xmlns='http://www.w3.org/2000/svg' id='default'/>"
@@ -25,7 +29,7 @@ class _Resp:
         self._text = text
         self._data = data
 
-    async def __aenter__(self) -> _Resp:
+    async def __aenter__(self) -> Self:
         return self
 
     async def __aexit__(self, *_args: object) -> None:
@@ -77,8 +81,6 @@ async def test_logo_cache_parses_live_map_and_caches(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A miss discovers maps from the site, writes SVG, and later hits disk."""
-    import custom_components.parcel_pending.logos as logos
-
     monkeypatch.setattr(logos, "SITE_ORIGIN", "https://example.test")
     session = _session(
         {
@@ -113,8 +115,6 @@ async def test_unknown_carrier_uses_default(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Carriers missing from the live map use the default logo."""
-    import custom_components.parcel_pending.logos as logos
-
     monkeypatch.setattr(logos, "SITE_ORIGIN", "https://example.test")
     session = _session(
         {
@@ -153,11 +153,11 @@ async def test_unsafe_slug_does_not_escape_cache(tmp_path: Path) -> None:
     assert data == DEFAULT_SVG
     assert (cache_dir / "default.svg").is_file()
     assert not (tmp_path / "evil.svg").exists()
-    assert list(tmp_path.rglob("evil.svg")) == []
+    assert not any("evil.svg" in files for _root, _dirs, files in os.walk(tmp_path))
 
 
 def test_path_for_rejects_traversal(tmp_path: Path) -> None:
     """_path_for refuses slugs that are not a single safe segment."""
     cache = LogoCache(cache_dir=tmp_path)
     with pytest.raises(ValueError, match="Unsafe logo slug"):
-        cache._path_for("../../evil")
+        cache._path_for("../../evil")  # noqa: SLF001

@@ -22,7 +22,8 @@ _INDEX_NAME = "_index.json"
 _CACHE_ROOT = Path(__file__).parent / "cache" / "logisticians"
 
 _FALLBACK_SVG = (
-    b"<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'>"
+    b"<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' "
+    b"viewBox='0 0 56 56'>"
     b"<rect width='56' height='56' rx='8' fill='#231f20'/>"
     b"<path d='M16 28h24M28 16v24' stroke='#ff4200' stroke-width='4' "
     b"stroke-linecap='round'/></svg>"
@@ -68,7 +69,8 @@ class LogoCache:
         return lock
 
     def _path_for(self, slug: str) -> Path:
-        """Return the on-disk path for one logo.
+        """
+        Return the on-disk path for one logo.
 
         Rejects slugs that could escape the cache directory.
         """
@@ -183,7 +185,7 @@ class LogoCache:
             return None
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+        except OSError, json.JSONDecodeError:
             return None
         if not isinstance(raw, dict):
             return None

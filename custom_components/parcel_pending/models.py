@@ -27,7 +27,8 @@ class ParcelState:
     perishable: bool | None
 
     def as_dict(self) -> dict[str, Any]:
-        """Return the attribute mapping for this parcel.
+        """
+        Return the attribute mapping for this parcel.
 
         Pickup codes are never included; fetch them on demand via the admin
         get_pickup_code service.

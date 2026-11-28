@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
+import pytest
 from common import TOKEN, entry_data, make_client, make_parcel, make_pin
 from homeassistant.const import ATTR_CONFIG_ENTRY_ID
 from homeassistant.core import HomeAssistant
@@ -73,7 +74,7 @@ async def test_get_pickup_code_unknown_parcel(hass: HomeAssistant) -> None:
     await _setup(hass, entry, client)
     client.async_get_pin_code.reset_mock()
 
-    try:
+    with pytest.raises(ServiceValidationError):
         await hass.services.async_call(
             DOMAIN,
             SERVICE_GET_PICKUP_CODE,
@@ -84,9 +85,5 @@ async def test_get_pickup_code_unknown_parcel(hass: HomeAssistant) -> None:
             blocking=True,
             return_response=True,
         )
-    except ServiceValidationError:
-        pass
-    else:
-        raise AssertionError("expected ServiceValidationError")
 
     client.async_get_pin_code.assert_not_called()
