@@ -64,6 +64,8 @@ async def test_parcel_image_entity(hass: HomeAssistant) -> None:
     assert state is not None
     assert state.name == "Parcel Pending Parcel TRACK1"
     assert state.attributes["content_type"] == "image/svg+xml"
+    # Image state is image_last_updated; keep it at delivery time.
+    assert state.state == "2026-11-27T15:00:00+00:00"
 
     locker_id = er.async_get(hass).async_get_entity_id(
         "sensor",
@@ -128,3 +130,30 @@ async def test_new_parcel_adds_image(hass: HomeAssistant) -> None:
     state = hass.states.get(entity_id)
     assert state is not None
     assert state.name == "Parcel Pending Parcel TRACK1"
+
+
+async def test_refresh_does_not_prefetch_existing_parcels(
+    hass: HomeAssistant,
+) -> None:
+    """Unchanged parcels do not re-prefetch logos or bump image_last_updated."""
+    client = make_client([make_parcel()])
+    entry = _entry()
+    await _setup(hass, entry, client)
+
+    entity_id = _image_entity_id(hass)
+    assert entity_id is not None
+    before = hass.states.get(entity_id)
+    assert before is not None
+    assert before.state == "2026-11-27T15:00:00+00:00"
+
+    with patch(
+        "custom_components.parcel_pending.logos.LogoCache.async_prefetch",
+        new_callable=AsyncMock,
+    ) as prefetch:
+        await entry.runtime_data.coordinator.async_refresh()
+        await hass.async_block_till_done()
+
+    prefetch.assert_not_called()
+    after = hass.states.get(entity_id)
+    assert after is not None
+    assert after.state == before.state
