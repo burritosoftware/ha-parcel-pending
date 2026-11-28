@@ -5,11 +5,24 @@ Track [Parcel Pending](https://www.parcelpending.com/) lockers in Home Assistant
 <!-- ha-marketplace:exclude-start -->
 ## Installation
 
+### Marketplace / HACS (Recommended)
+
 Install this repository from the Home Assistant Marketplace/HACS with the My button below, then restart Home Assistant if it asks you to.
 
 [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=burritosoftware&repository=ha-parcel-pending&category=integration)
 
-Alternatively, you can also copy `custom_components/parcel_pending` into your `custom_components` folder.
+<!-- TODO: Change the instructions to search for the integration, pending approval -->
+Alternatively, you can add it to Marketplace/HACS manually:
+1. Open **Settings -> Marketplace** (or **HACS**).
+2. Press **Add from link** (or **three dots -> Custom repositories -> Add from link**)
+3. Enter `https://github.com/burritosoftware/ha-parcel-pending
+4. Click **Download** / **Install**.
+5. Restart Home Assistant if necessary.
+
+### Manual
+
+1. Copy the `custom_components/parcel_pending` directory to your `config/custom_components` directory.
+2. Restart Home Assistant.
 <!-- ha-marketplace:exclude-end -->
 
 ## Configuration
