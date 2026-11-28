@@ -56,7 +56,7 @@
         },
         "parcel_id": {
           "name": "Parcel ID",
-          "description": "The parcel id from the locker sensor parcels attribute."
+          "description": "The parcel ID from the parcel entity/sensor entry in the locker sensor."
         }
       }
     }
