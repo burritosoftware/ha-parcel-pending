@@ -75,6 +75,22 @@ def _utils_js() -> str:
     )
 
 
+def _site_mapping() -> dict[str, _Resp]:
+    """Return a site graph shaped like the real HomePage → ParcelsList → utils path."""
+    return {
+        "https://example.test/": _Resp(
+            text='<script type="module" src="/assets/main-test.js"></script>'
+        ),
+        "/assets/main-test.js": _Resp(text="import(`./HomePage-test.js`)"),
+        "/assets/HomePage-test.js": _Resp(text="import(`./ParcelsList-test.js`)"),
+        "/assets/ParcelsList-test.js": _Resp(text='from"./utils-test.js"'),
+        "/assets/utils-test.js": _Resp(text=_utils_js()),
+        "/assets/example-carrier-test.js": _Resp(
+            text=f"var t;t=`{DATA_URL}`;export{{t as default}};"
+        ),
+    }
+
+
 @pytest.mark.asyncio
 async def test_logo_cache_parses_live_map_and_caches(
     tmp_path: Path,
@@ -82,18 +98,7 @@ async def test_logo_cache_parses_live_map_and_caches(
 ) -> None:
     """A miss discovers maps from the site, writes SVG, and later hits disk."""
     monkeypatch.setattr(logos, "SITE_ORIGIN", "https://example.test")
-    session = _session(
-        {
-            "https://example.test/": _Resp(
-                text='<script type="module" src="/assets/main-test.js"></script>'
-            ),
-            "/assets/main-test.js": _Resp(text='import("./utils-test.js")'),
-            "/assets/utils-test.js": _Resp(text=_utils_js()),
-            "/assets/example-carrier-test.js": _Resp(
-                text=f"var t;t=`{DATA_URL}`;export{{t as default}};"
-            ),
-        }
-    )
+    session = _session(_site_mapping())
 
     cache = LogoCache(cache_dir=tmp_path)
     first = await cache.async_get(session, "Example Carrier")
@@ -116,15 +121,9 @@ async def test_unknown_carrier_uses_default(
 ) -> None:
     """Carriers missing from the live map use the default logo."""
     monkeypatch.setattr(logos, "SITE_ORIGIN", "https://example.test")
-    session = _session(
-        {
-            "https://example.test/": _Resp(
-                text='<script type="module" src="/assets/main-test.js"></script>'
-            ),
-            "/assets/main-test.js": _Resp(text='import("./utils-test.js")'),
-            "/assets/utils-test.js": _Resp(text=_utils_js()),
-        }
-    )
+    mapping = _site_mapping()
+    mapping.pop("/assets/example-carrier-test.js")
+    session = _session(mapping)
 
     cache = LogoCache(cache_dir=tmp_path)
     data = await cache.async_get(session, "SpeedX")
@@ -161,3 +160,43 @@ def test_path_for_rejects_traversal(tmp_path: Path) -> None:
     cache = LogoCache(cache_dir=tmp_path)
     with pytest.raises(ValueError, match="Unsafe logo slug"):
         cache._path_for("../../evil")  # noqa: SLF001
+
+
+@pytest.mark.asyncio
+async def test_discovery_failure_returns_fallback(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Index discovery errors become the in-memory fallback, not an HTTP 500."""
+    monkeypatch.setattr(logos, "SITE_ORIGIN", "https://example.test")
+    session = _session(
+        {
+            "https://example.test/": _Resp(
+                text='<script type="module" src="/assets/main-test.js"></script>'
+            ),
+            "/assets/main-test.js": _Resp(text="import(`./HomePage-test.js`)"),
+            "/assets/HomePage-test.js": _Resp(text="// no logo maps here"),
+        }
+    )
+
+    cache = LogoCache(cache_dir=tmp_path)
+    data = await cache.async_get(session, "Example Carrier")
+    assert data.startswith(b"<svg")
+    assert not (tmp_path / "_index.json").exists()
+
+
+@pytest.mark.asyncio
+async def test_get_cached_reads_prefetch_without_network(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """After prefetch, get_cached serves bytes and does not call the session."""
+    monkeypatch.setattr(logos, "SITE_ORIGIN", "https://example.test")
+    session = _session(_site_mapping())
+    cache = LogoCache(cache_dir=tmp_path)
+
+    await cache.async_prefetch(session, {"Example Carrier"})
+    session.get.reset_mock()
+
+    assert cache.get_cached("Example Carrier") == SVG
+    session.get.assert_not_called()
