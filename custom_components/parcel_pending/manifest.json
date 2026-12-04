@@ -7,7 +7,7 @@
   "documentation": "https://github.com/burritosoftware/ha-parcel-pending",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "requirements": ["parcelpendingplus==0.1.1"],
   "issue_tracker": "https://github.com/burritosoftware/ha-parcel-pending/issues",
+  "requirements": ["parcelpendingplus==0.1.1"],
   "version": "0.2.2"
 }
