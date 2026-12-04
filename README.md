@@ -11,13 +11,11 @@ Install this repository from the Home Assistant Marketplace/HACS with the My but
 
 [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=burritosoftware&repository=ha-parcel-pending&category=integration)
 
-<!-- TODO: Change the instructions to search for the integration, pending approval -->
 Alternatively, you can add it to Marketplace/HACS manually:
 1. Open **Settings -> Marketplace** (or **HACS**).
-2. Press **Add from link** (or **three dots -> Custom repositories -> Add from link**)
-3. Enter `https://github.com/burritosoftware/ha-parcel-pending`
-4. Click **Download** / **Install**.
-5. Restart Home Assistant if necessary.
+2. Search for `Parcel Pending`.
+3. Click **Install** / **Download**.
+4. Restart Home Assistant if necessary.
 
 ### Manual
 
