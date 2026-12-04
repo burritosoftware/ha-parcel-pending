@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -55,7 +56,18 @@ class ParcelPendingCoordinator(DataUpdateCoordinator[dict[str, ParcelState]]):
         self._previous: dict[str, ParcelState] = {}
 
     async def _async_update_data(self) -> dict[str, ParcelState]:
-        """Load pending parcels without polling pickup codes."""
+        """Load pending parcels, re-logging when the token is rejected."""
+        try:
+            return await self._async_fetch_states()
+        except ParcelPendingAuthError:
+            await self._async_relogin()
+            try:
+                return await self._async_fetch_states()
+            except ParcelPendingAuthError as err:
+                raise ConfigEntryAuthFailed from err
+
+    async def _async_fetch_states(self) -> dict[str, ParcelState]:
+        """Fetch parcels once and persist any renewed token."""
         try:
             parcels = await self.client.async_get_pending_parcels()
             states: dict[str, ParcelState] = {}
@@ -63,18 +75,30 @@ class ParcelPendingCoordinator(DataUpdateCoordinator[dict[str, ParcelState]]):
                 state = parcel_state(parcel)
                 if state is not None:
                     states[state.parcel_id] = state
-        except ParcelPendingAuthError as err:
-            raise ConfigEntryAuthFailed from err
         except ParcelPendingConnectionError as err:
             message = "Parcel Pending could not be reached"
             raise UpdateFailed(message) from err
         except ParcelPendingError as err:
+            if isinstance(err, ParcelPendingAuthError):
+                raise
             message = "Parcel Pending returned an unexpected response"
             raise UpdateFailed(message) from err
         else:
             self._publish_changes(states)
             self._store_token()
             return states
+
+    async def _async_relogin(self) -> None:
+        """Exchange the stored password for a fresh access token."""
+        try:
+            await self.client.async_login(
+                self.config_entry.data[CONF_USERNAME],
+                self.config_entry.data[CONF_PASSWORD],
+            )
+        except ParcelPendingAuthError as err:
+            raise ConfigEntryAuthFailed from err
+        self._store_token()
+
 
     def _publish_changes(self, states: dict[str, ParcelState]) -> None:
         """Fire arrival and collection events after the first poll."""
