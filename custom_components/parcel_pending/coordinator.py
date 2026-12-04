@@ -8,11 +8,12 @@ from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .client import (
+from parcelpendingplus import (
     ParcelPendingAuthError,
     ParcelPendingConnectionError,
     ParcelPendingError,
 )
+
 from .const import (
     ATTR_CARRIER,
     ATTR_PARCEL_ID,
@@ -27,8 +28,8 @@ from .models import ParcelState, parcel_state
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
+    from parcelpendingplus import ParcelPending
 
-    from .client import ParcelPending
     from .data import ParcelPendingConfigEntry
 
 

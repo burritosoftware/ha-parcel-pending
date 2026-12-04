@@ -10,13 +10,14 @@ from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .client import (
+from parcelpendingplus import (
     Auth,
     ParcelPending,
     ParcelPendingAuthError,
     ParcelPendingConnectionError,
     ParcelPendingError,
 )
+
 from .const import CONF_TOKEN, DOMAIN, LOGGER
 
 if TYPE_CHECKING:

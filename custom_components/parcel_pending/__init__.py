@@ -7,7 +7,8 @@ from typing import TYPE_CHECKING
 from homeassistant.const import Platform
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .client import Auth, ParcelPending
+from parcelpendingplus import Auth, ParcelPending
+
 from .const import CONF_TOKEN
 from .coordinator import ParcelPendingCoordinator
 from .data import ParcelPendingData

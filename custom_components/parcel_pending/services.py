@@ -17,11 +17,12 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import service as ha_service
 
-from .client import (
+from parcelpendingplus import (
     ParcelPendingAuthError,
     ParcelPendingConnectionError,
     ParcelPendingError,
 )
+
 from .const import ATTR_PARCEL_ID, DOMAIN
 
 if TYPE_CHECKING:
