@@ -16,7 +16,6 @@ from homeassistant.core import (
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import service as ha_service
-
 from parcelpendingplus import (
     ParcelPendingAuthError,
     ParcelPendingConnectionError,

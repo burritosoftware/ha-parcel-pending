@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-
 from parcelpendingplus import (
     ParcelPendingAuthError,
     ParcelPendingConnectionError,
@@ -99,7 +98,6 @@ class ParcelPendingCoordinator(DataUpdateCoordinator[dict[str, ParcelState]]):
         except ParcelPendingAuthError as err:
             raise ConfigEntryAuthFailed from err
         self._store_token()
-
 
     def _publish_changes(self, states: dict[str, ParcelState]) -> None:
         """Fire arrival and collection events after the first poll."""
